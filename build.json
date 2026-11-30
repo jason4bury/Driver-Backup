@@ -1,0 +1,21 @@
+{
+  "AppName": "Driver Backup",
+  "EntryScript": "src\\Driver-Backup.ps1",
+  "Icon": "assets\\Driver-Backup.ico",
+  "Side": "Home",
+  "Description": "PowerShell/WPF tool for backing up and restoring Windows drivers",
+  "RequireAdmin": false,
+  "Release": {
+    "Files": {
+      "Driver-Backup.ps1": "src\\Driver-Backup.ps1",
+      "New-DriverBackupShortcut.ps1": "src\\New-DriverBackupShortcut.ps1",
+      "Driver Backup.cmd": "release\\Driver Backup.cmd",
+      "assets\\Driver-Backup.ico": "assets\\Driver-Backup.ico",
+      "assets\\Driver-Backup.png": "assets\\Driver-Backup.png",
+      "README.md": "README.md",
+      "CHANGELOG.md": "CHANGELOG.md",
+      "LICENSE": "LICENSE"
+    },
+    "Shortcut": "New-DriverBackupShortcut.ps1"
+  }
+}

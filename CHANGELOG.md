@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with versions numbered
+`<major>.<minor>` and a two-digit minor (v1.00, v1.01 ... v1.10) to match the release folder names.
+
+## [Unreleased]
+
+## [1.00] - 2026-11-30
+First release.
+
+### Added
+- The drivers on this PC that aren't part of Windows, named after their devices, with maker, kind, version and date; search.
+- Back up the ticked drivers (one permission prompt), each in its own folder, with drivers.csv, drivers.json and How to restore.txt.
+- Backups tab: compare a backup with this PC (not on this PC, older, same, newer) and restore the ticked drivers (one permission prompt); open backups from anywhere; delete to the Recycle Bin.
+- Light and dark looks, Help and an About box.
