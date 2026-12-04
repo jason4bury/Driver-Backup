@@ -26,7 +26,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Driver Backup v<version>".
 $script:AppName     = 'Driver Backup'
-$script:AppVersion  = '1.00'
+$script:AppVersion  = '1.01'
 $script:Description = 'PowerShell/WPF tool for backing up and restoring Windows drivers'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Driver-Backup'
@@ -544,14 +544,14 @@ WHAT IT DOES
 Driver Backup keeps a copy of your PC's drivers: the ones that came from other companies (the graphics card, Wi-Fi, sound, printer, chipset and so on), not the ones that are part of Windows. After a fresh Windows, or on a PC with the same hardware, it puts them back, so you don't have to hunt for them on the makers' websites.
 
 THIS PC
-The This PC tab lists those drivers: what each one is for (the device using it), who made it, its kind, version and date. Drivers that are installed but have no device using them right now (a printer that isn't plugged in, say) are listed too, marked "not in use". Search finds a driver by any of those words.
+The This PC tab lists those drivers: what each one is for (the device using it), who made it, its kind, version and date. Drivers that are installed but have no device using them right now (a printer that isn't plugged in, say) are listed too, marked "not in use". Search finds a driver by any of those words. Look again reads the list again (after plugging something in, say).
 
 BACKING UP
-Tick the drivers you want (all of them are ticked at first) and press Back up ticked drivers. Windows asks for permission once (saving drivers needs administrator rights), then each driver is saved in a folder of its own inside a new backup folder, named after the PC and the date. With them go drivers.csv (a list you can open in Excel), drivers.json (what Driver Backup reads back) and How to restore.txt.
-Backups go in Documents\Driver Backup unless you choose another folder (Change... on the Backups tab). A USB stick or NAS is a good place: somewhere that survives a fresh Windows.
+Tick the drivers you want (all of them are ticked at first; Tick all and Tick none do the whole list) and press Back up ticked drivers. Windows asks for permission once (saving drivers needs administrator rights), then each driver is saved in a folder of its own inside a new backup folder, named after the PC and the date. With them go drivers.csv (a list you can open in Excel), drivers.json (what Driver Backup reads back) and How to restore.txt.
+Backups go in Documents\Driver Backup unless you choose another folder (Change... on the Backups and restoring tab). A USB stick or NAS is a good place: somewhere that survives a fresh Windows.
 
 RESTORING
-On the Backups tab, pick a backup. Its drivers are listed with how they compare with this PC:
+On the Backups and restoring tab, pick a backup. Its drivers are listed with how they compare with this PC:
 - "Not on this PC: Restore installs it" (blue): the backup has the driver but this PC doesn't. Ticked.
 - "Older here (version): Restore updates it" (amber): this PC has an older version than the backup (the one in brackets). Ticked.
 - "Same version here: nothing to do" (green): this PC already has it. Not ticked.
