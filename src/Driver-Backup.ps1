@@ -26,7 +26,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Driver Backup v<version>".
 $script:AppName     = 'Driver Backup'
-$script:AppVersion  = '1.03'
+$script:AppVersion  = '1.04'
 $script:Description = 'PowerShell/WPF tool for backing up and restoring Windows drivers'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Driver-Backup'
@@ -697,7 +697,7 @@ WHAT IT DOES
 Driver Backup keeps a copy of your PC's drivers: the ones that came from other companies (the graphics card, Wi-Fi, sound, printer, chipset and so on), not the ones that are part of Windows. After a fresh Windows, or on a PC with the same hardware, it puts them back, so you don't have to hunt for them on the makers' websites.
 
 THIS PC
-The This PC tab lists those drivers: what each one is for (the device using it), who made it, its kind, version and date. Drivers that are installed but have no device using them right now (a printer that isn't plugged in, say) are listed too, marked "not in use". Search finds a driver by any of those words. Look again reads the list again (after plugging something in, say).
+The This PC tab lists those drivers: what each one is for (the device using it), who made it, its kind, version and date. Drivers that are installed but have no device using them right now (a printer that isn't plugged in, say) are listed too, marked "not in use". Search finds a driver by any of those words; Clear (or Esc) empties it. Look again reads the list again (after plugging something in, say).
 
 BACKING UP
 Tick the drivers you want (all of them are ticked at first; Tick all and Tick none do the whole list) and press Back up ticked drivers. Windows asks for permission once (saving drivers needs administrator rights), then each driver is saved in a folder of its own inside a new backup folder, named after the PC and the date. With them go drivers.csv (a list you can open in Excel), drivers.json (what Driver Backup reads back) and How to restore.txt.
@@ -1207,13 +1207,16 @@ STYLES
             <Button x:Name="BtnNone" Content="Tick none" Style="{StaticResource Small}"/>
             <Button x:Name="BtnBackup" Content="Back up ticked drivers" Style="{StaticResource Accent}" Margin="6,0,0,0"/>
           </StackPanel>
-          <Grid Width="260" HorizontalAlignment="Left" VerticalAlignment="Center">
-            <TextBox x:Name="TxtFind" Height="32" ToolTip="Find a driver by its device, maker, kind or file"/>
-            <StackPanel x:Name="TxtFindHint" Orientation="Horizontal" Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
-              <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{Soft}" VerticalAlignment="Center" Margin="0,1,8,0"/>
-              <TextBlock Text="Find a driver" Foreground="{Soft}" VerticalAlignment="Center"/>
-            </StackPanel>
-          </Grid>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+            <Grid Width="260">
+              <TextBox x:Name="TxtFind" Height="32" ToolTip="Find a driver by its device, maker, kind or file"/>
+              <StackPanel x:Name="TxtFindHint" Orientation="Horizontal" Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{Soft}" VerticalAlignment="Center" Margin="0,1,8,0"/>
+                <TextBlock Text="Find a driver" Foreground="{Soft}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Grid>
+            <Button x:Name="BtnClearFind" Content="Clear" Style="{StaticResource Small}" Height="32" Margin="8,0,0,0" IsEnabled="False" ToolTip="Empty the find box"/>
+          </StackPanel>
         </DockPanel>
         <TextBlock x:Name="TxtPcSummary" DockPanel.Dock="Top" Foreground="{Soft}" TextWrapping="Wrap" Margin="2,0,0,8"/>
         <Border Style="{StaticResource Card}" Padding="6">
@@ -1360,7 +1363,7 @@ try {
     if ($icon) { $window.Icon = $icon }
     $ui = @{}
     foreach ($n in 'ImgLogo', 'TxtPc', 'TabPc', 'TabBackups', 'BtnLook', 'BtnHelp', 'BtnAbout', 'TxtStatus', 'Progress', 'PagePc', 'BtnRefresh', 'BtnAll', 'BtnNone',
-                   'BtnBackup', 'TxtFind', 'TxtFindHint', 'TxtPcSummary', 'LstDrivers', 'PageBackups', 'BtnChangeRoot', 'TxtRoot', 'BtnOpenOther', 'BtnOpenFolder',
+                   'BtnBackup', 'TxtFind', 'TxtFindHint', 'BtnClearFind', 'TxtPcSummary', 'LstDrivers', 'PageBackups', 'BtnChangeRoot', 'TxtRoot', 'BtnOpenOther', 'BtnOpenFolder',
                    'BtnDeleteBackup', 'TxtNoBackups', 'LstBackups', 'BtnRestore', 'TxtBackupHead', 'LstRestore') { $ui[$n] = $window.FindName($n) }
     $script:UI = $ui
     $ui.ImgLogo.Source = Get-AssetImage 'Driver-Backup.png'
@@ -1384,7 +1387,9 @@ try {
     $ui.BtnHelp.Add_Click({ Show-Help })
     $ui.BtnAbout.Add_Click({ Show-About -Owner $window })
 
-    $ui.TxtFind.Add_TextChanged({ $ui.TxtFindHint.Visibility = if ($ui.TxtFind.Text) { 'Collapsed' } else { 'Visible' }; Show-Drivers })
+    $ui.TxtFind.Add_TextChanged({ $ui.TxtFindHint.Visibility = if ($ui.TxtFind.Text) { 'Collapsed' } else { 'Visible' }; $ui.BtnClearFind.IsEnabled = [bool]$ui.TxtFind.Text; Show-Drivers })
+    $ui.BtnClearFind.Add_Click({ $ui.TxtFind.Clear(); [void]$ui.TxtFind.Focus() })
+    $ui.TxtFind.Add_PreviewKeyDown({ param($s, $e) if ($e.Key -eq 'Escape' -and $ui.TxtFind.Text) { $e.Handled = $true; $ui.TxtFind.Clear() } })
     $ui.BtnRefresh.Add_Click({ Invoke-Safely { $window.Cursor = [Windows.Input.Cursors]::Wait; try { $script:Drivers = Get-DriverPackages; Show-Drivers; Set-Status 'Driver list read again.' } finally { $window.Cursor = $null } } })
     $ui.BtnAll.Add_Click({ foreach ($d in @($ui.LstDrivers.ItemsSource)) { $d.Use = $true }; $ui.LstDrivers.Items.Refresh(); Update-Buttons })
     $ui.BtnNone.Add_Click({ foreach ($d in @($ui.LstDrivers.ItemsSource)) { $d.Use = $false }; $ui.LstDrivers.Items.Refresh(); Update-Buttons })

@@ -6,13 +6,13 @@
 
 Back up your PC's drivers and put them back after a fresh Windows.
 
-![Version](https://img.shields.io/badge/version-v1.03-blue) ![Platform](https://img.shields.io/badge/platform-Windows-0078D6) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE) ![Licence](https://img.shields.io/badge/licence-MIT-green) ![Last commit](https://img.shields.io/github/last-commit/jason4bury/Driver-Backup)
+![Version](https://img.shields.io/badge/version-v1.04-blue) ![Platform](https://img.shields.io/badge/platform-Windows-0078D6) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE) ![Licence](https://img.shields.io/badge/licence-MIT-green) ![Last commit](https://img.shields.io/github/last-commit/jason4bury/Driver-Backup)
 
 ## ✨ Features
 
 Driver Backup is a PowerShell/WPF tool that keeps a copy of your PC's drivers (the ones from other companies: graphics card, Wi-Fi, network, sound, printer, chipset ...) and puts them back after a fresh Windows, so there's no hunting for them on makers' websites.
 
-- **This PC**: every driver that isn't part of Windows, named after the device using it, with its maker, kind, version and date. Drivers with no device right now (a printer that isn't plugged in) are listed too. Search by any of those.
+- **This PC**: every driver that isn't part of Windows, named after the device using it, with its maker, kind, version and date. Drivers with no device right now (a printer that isn't plugged in) are listed too. Search by any of those (with a Clear button).
 - **Back up** the ticked drivers with one Windows permission prompt. Each goes in a folder of its own inside a backup named after the PC and the date, with `drivers.csv` (opens right in Excel), `drivers.json` and `How to restore.txt`.
 - **Compare a backup with this PC**: each driver says what Restore will do with it: *Not on this PC: Restore installs it*, *Older here: Restore updates it*, *Same version here: nothing to do* or *Newer here: left as it is*. The ones worth restoring are ticked.
 - **Restore** the ticked drivers with one permission prompt: added to Windows and installed on matching devices. It says which need a restart and which are kept ready for a device that isn't plugged in.
@@ -37,7 +37,7 @@ Comparing a backup with this PC, ready to restore:
 
 ## 📦 Installation
 
-1. Download `Driver-Backup-v1.03.zip` from the [latest release](../../releases/latest) and unzip it wherever you like to keep it.
+1. Download `Driver-Backup-v1.04.zip` from the [latest release](../../releases/latest) and unzip it wherever you like to keep it.
 2. Double-click **Driver Backup.cmd** in the unzipped folder. It makes a **Driver Backup** shortcut there and in the Start menu, and starts the tool. From then on, use the shortcut, the Start menu or a pinned taskbar button.
 
 Nothing is installed and no Windows settings are changed. The shortcut runs the script with PowerShell's execution policy bypassed for that run only.
