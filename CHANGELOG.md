@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.05] - 2026-12-26
+### Changed
+- When something goes wrong quietly behind the scenes (for example a backup whose list of drivers can't be read), it's now written to the log, so it's easier to find out why. Nothing else changes in how the app works.
+
 ## [1.04] - 2026-12-25
 
 ### Added

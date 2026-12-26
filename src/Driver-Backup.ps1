@@ -26,7 +26,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Driver Backup v<version>".
 $script:AppName     = 'Driver Backup'
-$script:AppVersion  = '1.04'
+$script:AppVersion  = '1.05'
 $script:Description = 'PowerShell/WPF tool for backing up and restoring Windows drivers'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Driver-Backup'
@@ -279,7 +279,7 @@ function Test-DarkLook {
         'Dark' { return $true }
         'System' {
             try { return ([int](Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction Stop).AppsUseLightTheme -eq 0) }
-            catch { return $false }
+            catch { return $false }   # no Windows look setting to read: use the light look
         }
         default { return $false }
     }
@@ -761,7 +761,7 @@ function ConvertTo-DriverVersion([string]$Text) {
     <# "09/04/2024 1.0.0.5" (pnputil, always month/day/year) to a date and a version. #>
     $date = $null; $ver = $Text.Trim()
     if ($Text -match '^\s*(\d{1,2})/(\d{1,2})/(\d{4})\s+(\S+)') {
-        try { $date = New-Object DateTime ([int]$Matches[3]), ([int]$Matches[1]), ([int]$Matches[2]) } catch { $date = $null }
+        try { $date = New-Object DateTime ([int]$Matches[3]), ([int]$Matches[1]), ([int]$Matches[2]) } catch { $date = $null }   # not a real date: shown without one
         $ver = $Matches[4]
     }
     return @{ Date = $date; Version = $ver }
@@ -896,7 +896,7 @@ function Update-Job {
     $results = $null
     if (Test-Path -LiteralPath $j.Result) {
         # (Windows PowerShell hands back a JSON list as one item: ForEach-Object opens it out.)
-        try { $results = @(Get-Content -LiteralPath $j.Result -Raw -Encoding UTF8 | ConvertFrom-Json | ForEach-Object { $_ }) } catch { $results = $null }
+        try { $results = @(Get-Content -LiteralPath $j.Result -Raw -Encoding UTF8 | ConvertFrom-Json | ForEach-Object { $_ }) } catch { Write-AppLog "The result file couldn't be read: $($_.Exception.Message)"; $results = $null }
     }
     Remove-Item -LiteralPath $j.Dir -Recurse -Force -ErrorAction SilentlyContinue
     Invoke-Safely { & $j.Then $results }
@@ -1005,10 +1005,10 @@ Or in Device Manager: right-click the device, Update driver, Browse my computer,
 function Read-Backup([string]$Folder) {
     $file = Join-Path $Folder 'drivers.json'
     if (-not (Test-Path -LiteralPath $file)) { return $null }
-    try { $j = Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json } catch { return $null }
+    try { $j = Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json } catch { Write-AppLog "$file couldn't be read: $($_.Exception.Message)"; return $null }
     $drivers = @($j.Drivers | Where-Object { $_.Saved })
     $size = 0
-    try { $size = (Get-ChildItem -LiteralPath (Join-Path $Folder 'drivers') -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum } catch { $size = 0 }
+    try { $size = (Get-ChildItem -LiteralPath (Join-Path $Folder 'drivers') -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum } catch { $size = 0 }   # size unknown: shown as 0
     return [pscustomobject]@{
         Path = $Folder; Name = Split-Path -Leaf $Folder; Computer = $j.Computer; Made = $j.Made; Drivers = $drivers
         Info = "$($j.Computer)  ·  $($drivers.Count) driver$(if ($drivers.Count -ne 1) { 's' })  ·  $([Math]::Round($size / 1MB, 1)) MB"
@@ -1064,7 +1064,7 @@ function Show-BackupDrivers($Backup) {
             else { $status = "Newer here ($($best.Version)): left as it is"; $tone = 'Soft'; $use = $false }
         }
         $date = ''
-        if ($b.Date) { try { $date = ([datetime]::ParseExact($b.Date, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)).ToString('d MMM yyyy') } catch { $date = $b.Date } }
+        if ($b.Date) { try { $date = ([datetime]::ParseExact($b.Date, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)).ToString('d MMM yyyy') } catch { $date = $b.Date <# an odd date: shown as saved #> } }
         [pscustomobject]@{
             Use = $use; Name = $b.Name; Status = $status; StatusBrush = (Get-Brush $tone); Folder = (Join-Path $Backup.Path $b.Folder)
             Info = (@($b.Provider, $b.Class, ($b.Version + $(if ($date) { ", $date" } else { '' })), $b.Original) | Where-Object { $_ }) -join '  ·  '
@@ -1367,7 +1367,7 @@ try {
                    'BtnDeleteBackup', 'TxtNoBackups', 'LstBackups', 'BtnRestore', 'TxtBackupHead', 'LstRestore') { $ui[$n] = $window.FindName($n) }
     $script:UI = $ui
     $ui.ImgLogo.Source = Get-AssetImage 'Driver-Backup.png'
-    $ui.TxtPc.Text = "$env:COMPUTERNAME  ·  $(try { (Get-CimInstance Win32_ComputerSystem -ErrorAction Stop | ForEach-Object { "$($_.Manufacturer) $($_.Model)".Trim() }) } catch { [Environment]::OSVersion.VersionString })"
+    $ui.TxtPc.Text = "$env:COMPUTERNAME  ·  $(try { (Get-CimInstance Win32_ComputerSystem -ErrorAction Stop | ForEach-Object { "$($_.Manufacturer) $($_.Model)".Trim() }) } catch { [Environment]::OSVersion.VersionString <# no make and model: the Windows version instead #> })"
 
     $script:JobTimer = New-Object Windows.Threading.DispatcherTimer
     $script:JobTimer.Interval = [TimeSpan]::FromMilliseconds(400)
